@@ -183,7 +183,7 @@ class MenuScene(Scene):
         self._draw_play_card(surf)
         self._draw_nav(surf)
         self._draw_profile(surf)
-        self.draw_footer(surf, "Arrow keys to navigate   \u00b7   Enter to select   \u00b7   Esc to quit")
+        self.draw_footer(surf, [("\u2191\u2193", "Navigate"), ("\u2190\u2192", "Change"), ("Enter", "Select"), ("Esc", "Quit")])
 
     def _draw_header(self, surf):
         th = self.theme

@@ -47,7 +47,7 @@ class LeaderboardScene(Scene):
         self.app.audio.play("tick")
 
     def handle_event(self, e):
-        if self.is_back(e):
+        if self.is_back(e) or self.back_clicked(e):
             self.app.audio.play("back")
             from src.scenes.menu import MenuScene
             self.app.switch(MenuScene(self.app))
@@ -96,15 +96,15 @@ class LeaderboardScene(Scene):
         standing = self._draw_standing(surf, rows, cat, source)
         self._draw_about(surf, standing, rows, source)
 
-        hint = "Up / Down: mode   \u00b7   Left / Right: difficulty   \u00b7   Esc: back"
+        hints = [("\u2191\u2193", "Mode"), ("\u2190\u2192", "Difficulty"), ("Esc", "Back")]
         if lb.online:
-            hint += "   \u00b7   R: refresh"
-        self.draw_footer(surf, hint)
+            hints.append(("R", "Refresh"))
+        self.draw_footer(surf, hints)
 
     def _draw_header(self, surf, source):
         th = self.theme
         lb = self.app.leaderboard
-        text(surf, "Leaderboard", self.font(26, bold=True), th.text, (MARGIN, 44), anchor="midleft")
+        self.draw_header(surf, "Leaderboard")
 
         label = "Global" if source == "global" else "This device"
         color = th.success if source == "global" else th.text_dim

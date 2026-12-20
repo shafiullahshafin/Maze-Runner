@@ -58,8 +58,8 @@ class GameScene(Scene):
         self.pause_menu = MenuList(app, [
             Button("Resume", self.resume, primary=True),
             Button("Restart", self.restart),
-            Button("Main Menu", self.to_menu),
-        ], SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 30, 260, row_h=42)
+            Button("Main menu", self.to_menu),
+        ], SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 30, 260, row_h=44, gap=12)
         self.over_menu = None
         self._show_level_banner()
 
@@ -236,9 +236,9 @@ class GameScene(Scene):
         res = self.result or {}
         self.app.audio.play("record" if res.get("new_best") else "gameover")
         self.over_menu = MenuList(self.app, [
-            Button("Play Again", self.restart, primary=True),
-            Button("Main Menu", self.to_menu),
-        ], SCREEN_WIDTH // 2, 0, 240, row_h=42)
+            Button("Play again", self.restart, primary=True),
+            Button("Main menu", self.to_menu),
+        ], SCREEN_WIDTH // 2, 0, 240, row_h=44, gap=12)
         self.over_t = 0.0
 
     # --------------------------------------------------------------- draw
@@ -406,9 +406,9 @@ class GameScene(Scene):
         panel = pygame.Rect(0, 0, 340, mr.h + 130)
         panel.midtop = (SCREEN_WIDTH // 2, mr.y - 88)
         draw_panel(surf, panel, th, alpha=235)
-        self.draw_title(surf, "PAUSED", panel.y + 40, size=28)
+        self.draw_title(surf, "Paused", panel.y + 44, size=28)
         self.pause_menu.draw(surf)
-        text(surf, "P / Esc / Start to resume", self.font(13), th.text_dim, (SCREEN_WIDTH // 2, panel.bottom - 20))
+        text(surf, "Press P, Esc or Start to resume", self.font(13), th.text_dim, (SCREEN_WIDTH // 2, panel.bottom - 20))
 
     def _leaderboard_status(self):
         """One accurate line about where this run's score ended up."""
@@ -435,7 +435,7 @@ class GameScene(Scene):
         panel = pygame.Rect(0, 0, 480, 430)
         panel.center = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + int((1 - k) * 40))
         draw_panel(surf, panel, th, alpha=240)
-        title = {"time": "TIME'S UP", "quit": "RUN ENDED"}.get(s.end_reason, "GAME OVER")
+        title = {"time": "Time's up", "quit": "Run ended"}.get(s.end_reason, "Game over")
         self.draw_title(surf, title, panel.y + 44, size=30)
         text_spaced(surf, f"{self.mode.upper()}  \u00b7  {self.difficulty.upper()}", self.font(12, bold=True),
                     th.text_dim, (panel.centerx, panel.y + 94), spacing=3)

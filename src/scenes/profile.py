@@ -4,7 +4,7 @@ import pygame
 
 from src.achievements import ACHIEVEMENTS
 from src.constants import SCREEN_WIDTH
-from src.scenes.base import Scene
+from src.scenes.base import CONTENT_BOTTOM, CONTENT_TOP, HEADER_Y, MARGIN, Scene
 from src.ui import draw_panel, fmt_int, fmt_time, lerp_color, text, text_spaced, wrap
 
 COLS = 3
@@ -25,8 +25,7 @@ def draw_lock(surf, center, color):
 
 class ProfileScene(Scene):
     def handle_event(self, e):
-        if self.is_back(e) or (e.type == pygame.KEYDOWN and e.key == pygame.K_RETURN) or \
-                (e.type == pygame.MOUSEBUTTONDOWN and e.button == 1):
+        if self.is_back(e) or self.back_clicked(e) or (e.type == pygame.KEYDOWN and e.key == pygame.K_RETURN):
             self.app.audio.play("back")
             from src.scenes.menu import MenuScene
             self.app.switch(MenuScene(self.app))
@@ -37,8 +36,9 @@ class ProfileScene(Scene):
 
     def draw(self, surf):
         th = self.theme
-        self.app.backdrop.draw(surf)
-        self.draw_title(surf, self.app.username.upper(), 46)
+        self.app.backdrop.draw(surf, dim=215)
+        self.draw_header(surf, "Profile")
+        self._draw_player_pill(surf)
 
         # career stats
         st = self.app.store.stats
@@ -46,12 +46,12 @@ class ProfileScene(Scene):
             ("GAMES", fmt_int(st["games"])),
             ("APPLES", fmt_int(st["apples"])),
             ("BEST COMBO", f"x{st['best_combo']}"),
-            ("DEEPEST MAZE", f"Level {st['best_level']}" if st["best_level"] else "-"),
+            ("DEEPEST MAZE", f"Level {st['best_level']}" if st["best_level"] else "None"),
             ("LONGEST SNAKE", fmt_int(st["best_length"])),
             ("PLAY TIME", fmt_time(st["time"])),
         ]
-        panel = pygame.Rect(30, 82, SCREEN_WIDTH - 60, 76)
-        draw_panel(surf, panel, th, alpha=225)
+        panel = pygame.Rect(MARGIN, CONTENT_TOP, SCREEN_WIDTH - 2 * MARGIN, 76)
+        draw_panel(surf, panel, th, alpha=235)
         w = panel.w / len(stats)
         for i, (label, value) in enumerate(stats):
             cx = panel.x + w * (i + 0.5)
@@ -63,9 +63,9 @@ class ProfileScene(Scene):
 
         # achievements
         unlocked = self.app.store.unlocked()
-        box = pygame.Rect(30, 172, SCREEN_WIDTH - 60, 432)
-        draw_panel(surf, box, th, alpha=225)
-        text_spaced(surf, "ACHIEVEMENTS", self.font(12, bold=True), th.text, (box.x + 20, box.y + 24),
+        box = pygame.Rect(MARGIN, panel.bottom + 12, SCREEN_WIDTH - 2 * MARGIN, CONTENT_BOTTOM - panel.bottom - 12)
+        draw_panel(surf, box, th, alpha=235)
+        text_spaced(surf, "ACHIEVEMENTS", self.font(11, bold=True), th.text_dim, (box.x + 20, box.y + 24),
                     spacing=2, anchor="midleft")
         count = sum(1 for a in ACHIEVEMENTS if a.id in unlocked)
         text(surf, f"{count} / {len(ACHIEVEMENTS)}", self.font(13, bold=True), th.text_dim,
@@ -102,4 +102,16 @@ class ProfileScene(Scene):
                 text(surf, when, self.font(10, bold=True), th.gold, (card.right - 10, card.bottom - 12),
                      anchor="midright")
 
-        self.draw_footer(surf, "Press ESC or ENTER to return")
+        self.draw_footer(surf, [("Esc", "Back")])
+
+    def _draw_player_pill(self, surf):
+        th = self.theme
+        name = self.app.username or "Player"
+        f = self.font(14, bold=True)
+        pill = pygame.Rect(0, 0, f.size(name)[0] + 48, 32)
+        pill.midright = (SCREEN_WIDTH - MARGIN, HEADER_Y)
+        draw_panel(surf, pill, th, alpha=220, radius=16)
+        av = (pill.x + 16, pill.centery)
+        pygame.draw.circle(surf, lerp_color(th.button, th.accent, 0.3), av, 11)
+        text(surf, name[:1].upper(), self.font(12, bold=True), th.accent, av)
+        text(surf, name, f, th.text, (pill.x + 34, pill.centery), anchor="midleft")

@@ -126,28 +126,34 @@ class MenuList:
                 it.nudge *= max(0.0, 1 - dt * 10)
 
     def draw(self, surf):
+        """Primary buttons are solid accent; others are outlined. Focus shows as a ring."""
         theme, fonts = self.app.theme, self.app.fonts
-        font = fonts.get(18, bold=True)
-        small = fonts.get(13, bold=True)
+        font = fonts.get(17, bold=True)
+        small = fonts.get(14, bold=True)
         for it in self.items:
             h = it.hover
             rect = it.rect
             primary = isinstance(it, Button) and it.primary
-            fill = lerp_color(theme.button, theme.accent, h)
+            if primary:
+                fill = lerp_color(theme.accent, lerp_color(theme.accent, (255, 255, 255), 0.12), h)
+                fg = theme.text_dark
+            else:
+                fill = lerp_color(theme.button, lerp_color(theme.button, theme.text, 0.08), h)
+                fg = theme.text
             pygame.draw.rect(surf, fill, rect, border_radius=RADIUS)
-            if h < 0.98:
-                border = theme.accent if primary else theme.panel_border
-                pygame.draw.rect(surf, lerp_color(border, theme.accent, h), rect, 1, border_radius=RADIUS)
-            base_fg = theme.accent if primary else theme.text
-            fg = lerp_color(base_fg, theme.text_dark, h)
+            if not primary:
+                pygame.draw.rect(surf, theme.panel_border, rect, 1, border_radius=RADIUS)
+            if h > 0.02:
+                ring = rect.inflate(6, 6)
+                pygame.draw.rect(surf, lerp_color(theme.panel, theme.accent, h * 0.7), ring, 2,
+                                 border_radius=RADIUS + 3)
 
             if isinstance(it, Selector):
-                label_c = lerp_color(theme.text_dim, theme.text_dark, h)
-                text(surf, it.label, small, label_c, (rect.x + 18, rect.centery), anchor="midleft")
+                text(surf, it.label, small, lerp_color(theme.text_dim, theme.text, h),
+                     (rect.x + 18, rect.centery), anchor="midleft")
                 vx = rect.right - VALUE_OFFSET
-                nudge = int(it.nudge * 6)
-                text(surf, it.value, font, fg, (vx + nudge, rect.centery))
-                chev = lerp_color(theme.text_dim, theme.text_dark, h)
+                text(surf, it.value, font, fg, (vx + int(it.nudge * 6), rect.centery))
+                chev = lerp_color(theme.text_dim, theme.accent, h)
                 draw_chevron(surf, (vx - CHEVRON_GAP, rect.centery), 5, "left", chev, 2)
                 draw_chevron(surf, (vx + CHEVRON_GAP, rect.centery), 5, "right", chev, 2)
             else:

@@ -4,7 +4,7 @@ import pygame
 
 from src.constants import SCREEN_WIDTH, USERNAME_MAX
 from src.scenes.base import Scene
-from src.ui import draw_panel, lerp_color, text, text_spaced
+from src.ui import draw_panel, lerp_color, text
 
 ALLOWED = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")
 
@@ -66,8 +66,8 @@ class LoginScene(Scene):
 
         panel = pygame.Rect(0, 0, 460, 250)
         panel.center = (SCREEN_WIDTH // 2, 370)
-        draw_panel(surf, panel, th)
-        text_spaced(surf, "WHO'S PLAYING?", self.font(15, bold=True), th.accent, (panel.centerx, panel.y + 40), spacing=3)
+        draw_panel(surf, panel, th, alpha=235)
+        text(surf, "Who's playing?", self.font(22, bold=True), th.text, (panel.centerx, panel.y + 42))
 
         box = pygame.Rect(0, 0, 340, 56)
         dx = int(math.sin(self.shake * 60) * 10 * (self.shake / 0.4)) if self.shake else 0
@@ -93,4 +93,4 @@ class LoginScene(Scene):
 
         text(surf, "Your name appears on the leaderboard", self.font(14), th.text_dim,
              (panel.centerx, panel.bottom - 44))
-        self.draw_footer(surf, "ENTER to continue   \u00b7   ESC to " + ("go back" if self.return_to_menu else "quit"))
+        self.draw_footer(surf, [("Enter", "Continue"), ("Esc", "Back" if self.return_to_menu else "Quit")])
