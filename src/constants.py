@@ -1,7 +1,7 @@
 """Game-wide constants and tuning values."""
 
 CAPTION = "Maze Runner"
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 
 # --- Layout -----------------------------------------------------------------
 CELL = 20
